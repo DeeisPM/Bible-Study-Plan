@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>My Year in the Word</title>
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C97A;
+  --brown: #2E1F0A;
+  --dark: #1A1208;
+  --cream: #FAF4E8;
+  --cream2: #F2E8D0;
+  --text: #2C1A06;
+  --muted: #7A6040;
+  --green: #2D6A4F;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--cream); font-family: Georgia, serif; color: var(--text); min-height: 100vh; }
+
+header {
+background: var(–brown);
+color: var(–cream);
+padding: 28px 20px 20px;
+text-align: center;
+}
+.header-cross { font-size: 26px; color: var(–gold); letter-spacing: 8px; margin-bottom: 8px; }
+header h1 { font-size: clamp(22px, 5vw, 36px); font-weight: bold; color: var(–cream); }
+header .sub { font-size: 11px; color: var(–gold-light); letter-spacing: 2px; text-transform: uppercase; margin-top: 5px; font-family: sans-serif; }
+header .verse { font-style: italic; font-size: 12px; color: rgba(250,244,232,0.6); margin-top: 12px; }
+
+.progress-section { background: #241509; padding: 12px 20px 16px; }
+.progress-wrap { max-width: 600px; margin: 0 auto; }
+.progress-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(–gold-light); letter-spacing: 1px; text-transform: uppercase; font-family: sans-serif; margin-bottom: 6px; }
+.progress-bar { background: rgba(255,255,255,0.1); border-radius: 20px; height: 7px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(–gold), var(–gold-light)); border-radius: 20px; width: 0%; transition: width 0.5s; }
+
+.container { max-width: 720px; margin: 0 auto; padding: 16px 12px 60px; }
+
+.week-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.nav-btn {
+background: var(–brown); color: var(–gold); border: none; border-radius: 8px;
+padding: 10px 16px; font-size: 18px; cursor: pointer; flex-shrink: 0;
+}
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+.week-nav select {
+flex: 1; background: var(–brown); color: var(–cream);
+border: 1px solid var(–gold); border-radius: 8px;
+padding: 9px 10px; font-family: Georgia, serif; font-size: 12px; cursor: pointer;
+}
+
+.week-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(46,31,10,0.1); }
+
+.week-header { background: var(–brown); padding: 18px 20px; display: flex; justify-content: space-between; align-items: flex-start; }
+.week-num { font-size: 10px; color: var(–gold); letter-spacing: 2px; text-transform: uppercase; font-family: sans-serif; font-weight: bold; }
+.week-theme { font-size: clamp(17px, 3.5vw, 22px); font-weight: bold; color: var(–cream); margin-top: 4px; line-height: 1.2; }
+.week-dates { font-size: 11px; color: rgba(250,244,232,0.5); margin-top: 4px; font-family: sans-serif; }
+.week-badge { background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.4); border-radius: 8px; padding: 6px 10px; text-align: center; flex-shrink: 0; margin-left: 10px; }
+.week-badge .bnum { font-size: 22px; font-weight: bold; color: var(–gold); line-height: 1; }
+.week-badge .blabel { font-size: 9px; color: var(–gold-light); letter-spacing: 1px; text-transform: uppercase; font-family: sans-serif; }
+
+.week-focus {
+border-left: 3px solid var(–gold); margin: 12px 20px 4px;
+padding: 8px 12px; font-style: italic; font-size: 12px; color: var(–muted);
+background: rgba(201,168,76,0.05); border-radius: 0 4px 4px 0;
+}
+
+.days-list { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+
+.day-item { border: 1px solid var(–cream2); border-radius: 12px; overflow: hidden; }
+.day-item.done { border-color: rgba(45,106,79,0.3); }
+
+.day-header {
+display: flex; align-items: center; gap: 10px;
+padding: 11px 14px; cursor: pointer; background: var(–cream);
+user-select: none;
+}
+.day-item.done .day-header { background: rgba(45,106,79,0.04); }
+
+.day-check {
+width: 26px; height: 26px; border-radius: 50%;
+border: 2px solid #DDCCAA; background: white;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer; flex-shrink: 0; font-size: 13px; color: white;
+transition: all 0.2s;
+}
+.day-item.done .day-check { background: var(–green); border-color: var(–green); }
+
+.day-info { flex: 1; min-width: 0; }
+.day-name { font-size: 10px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; color: var(–muted); font-family: sans-serif; }
+.day-item.done .day-name { color: var(–green); }
+.today-tag { background: var(–gold); color: var(–dark); font-size: 8px; font-weight: bold; letter-spacing: 1px; padding: 1px 6px; border-radius: 20px; margin-left: 6px; }
+.day-reading { font-size: 14px; font-weight: bold; color: var(–text); margin-top: 1px; }
+.day-item.done .day-reading { color: var(–muted); }
+.day-date { font-size: 11px; color: #aaa; margin-top: 1px; font-family: sans-serif; }
+
+.view-btn { font-size: 10px; color: var(–gold); background: none; border: none; cursor: pointer; font-weight: bold; font-family: sans-serif; letter-spacing: 0.5px; padding: 4px 8px; flex-shrink: 0; }
+
+.day-content { display: none; padding: 14px 16px; border-top: 1px solid var(–cream2); background: white; }
+.day-content.open { display: block; }
+
+.clabel { font-size: 9px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: var(–gold); font-family: sans-serif; margin-bottom: 5px; margin-top: 12px; }
+.clabel:first-child { margin-top: 0; }
+
+.key-verse {
+background: var(–cream); border-left: 3px solid var(–gold);
+padding: 8px 12px; font-style: italic; font-size: 13px;
+color: var(–text); line-height: 1.6; border-radius: 0 6px 6px 0;
+}
+.summary { font-size: 13px; color: #444; line-height: 1.65; }
+.lessons { list-style: none; }
+.lessons li { font-size: 13px; color: #444; padding: 3px 0 3px 18px; position: relative; line-height: 1.5; }
+.lessons li::before { content: ‘✦’; position: absolute; left: 0; color: var(–gold); font-size: 9px; top: 5px; }
+
+.ref-label { font-size: 9px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: var(–green); font-family: sans-serif; margin-bottom: 5px; margin-top: 14px; }
+.reflection {
+width: 100%; border: 1px solid var(–cream2); border-radius: 8px;
+padding: 10px 12px; font-family: Georgia, serif; font-size: 13px;
+color: var(–text); resize: vertical; min-height: 72px;
+background: var(–cream); outline: none; line-height: 1.5;
+}
+.reflection:focus { border-color: var(–gold); background: white; }
+
+.done-btn {
+width: 100%; margin-top: 12px; background: var(–green); color: white;
+border: none; border-radius: 10px; padding: 12px;
+font-family: sans-serif; font-size: 12px; font-weight: bold;
+letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+}
+.done-btn.undo { background: #ccc; color: #666; }
+
+.stats-bar { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 16px; }
+.stat-card { background: white; border-radius: 12px; padding: 14px 8px; text-align: center; box-shadow: 0 2px 10px rgba(46,31,10,0.06); }
+.stat-num { font-size: 28px; font-weight: bold; color: var(–brown); }
+.stat-label { font-size: 10px; color: var(–muted); letter-spacing: 1px; text-transform: uppercase; font-family: sans-serif; margin-top: 2px; }
+
+@media (max-width: 400px) {
+.week-header { padding: 14px 14px; }
+.days-list { padding: 10px; }
+.day-content { padding: 12px; }
+}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="header-cross">✞</div>
+  <h1>My Year in the Word</h1>
+  <div class="sub">365 Days · Daily Bible Study Plan</div>
+  <div class="verse">"Your word is a lamp to my feet and a light to my path." — Psalm 119:105</div>
+</header>
+
+<div class="progress-section">
+  <div class="progress-wrap">
+    <div class="progress-labels">
+      <span id="progText">0 of 364 days completed</span>
+      <span id="progPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="week-nav">
+    <button class="nav-btn" id="prevBtn" onclick="changeWeek(-1)">‹</button>
+    <select id="weekSel" onchange="goToWeek(+this.value)"></select>
+    <button class="nav-btn" id="nextBtn" onclick="changeWeek(1)">›</button>
+  </div>
+  <div class="week-card" id="weekCard"></div>
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-num" id="sDays">0</div><div class="stat-label">Days Done</div></div>
+    <div class="stat-card"><div class="stat-num" id="sWeeks">0</div><div class="stat-label">Weeks Done</div></div>
+    <div class="stat-card"><div class="stat-num" id="sStreak">0</div><div class="stat-label">Day Streak</div></div>
+  </div>
+</div>
+
+<script>
+// ── All data stored in memory (works everywhere — no localStorage needed) ────
+// Storage: uses localStorage so progress saves permanently
+function loadDone() { try { return JSON.parse(localStorage.getItem('bsp_done')||'{}'); } catch(e) { return {}; } }
+function loadNotes() { try { return JSON.parse(localStorage.getItem('bsp_notes')||'{}'); } catch(e) { return {}; } }
+const done = loadDone();
+const notes = loadNotes();
+function persist() {
+  try { localStorage.setItem('bsp_done', JSON.stringify(done)); localStorage.setItem('bsp_notes', JSON.stringify(notes)); } catch(e) {}
+}
+
+const START = new Date(2026, 4, 11);
+let currentWeek = 0;
+
+const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+const WEEKS = [
+  {
+    theme: "The Beginning of Everything",
+    focus: "God as Creator — understanding who He is before we understand anything else.",
+    days: [
+      { r: "Genesis 1", v: "In the beginning, God created the heavens and the earth. — Gen 1:1", s: "God speaks everything into existence in six days. Each day He declares it 'good.' Light before sun, order from chaos.", l: ["God is the origin of all things — nothing exists without Him", "Creation reflects God's character: orderly, intentional, beautiful", "You were made 'very good' — this is how God sees you"] },
+      { r: "Genesis 2", v: "Then the Lord God breathed into his nostrils the breath of life. — Gen 2:7", s: "A closer view of human creation. God forms man from dust, breathes life into him, creates woman as equal companion.", l: ["God is intimate — He didn't just speak you into being, He breathed life into you", "Work existed before the Fall — purpose and labour are gifts, not punishment", "Relationship is at the heart of creation"] },
+      { r: "Genesis 3", v: "Where are you? — Gen 3:9", s: "The Fall. Adam and Eve disobey God, sin enters the world, but God comes looking for them — not to condemn but to call out.", l: ["Sin always promises more than it delivers", "Even in judgment, God covers and protects — He made garments for them", "God seeks the lost — the first search-and-rescue mission is God's"] },
+      { r: "Psalm 8 & 19", v: "The heavens declare the glory of God. — Psalm 19:1", s: "Two psalms celebrating creation as God's handiwork. Nature is a constant sermon about the Creator.", l: ["Creation is a daily testimony — look around you and see God", "Humans are both small (dust) and crowned with glory — hold both truths", "God's word, like creation, is perfect and soul-restoring"] },
+      { r: "John 1:1–18", v: "In the beginning was the Word, and the Word was with God. — John 1:1", s: "John reveals Jesus was present at creation. The Word became flesh — God entered His own creation.", l: ["Jesus is not a plan B — He was there from the very beginning", "Light coming into darkness is the story of the entire Bible", "Grace and truth came through Jesus — we don't get one without the other"] },
+      { r: "Colossians 1:15–23", v: "He is the image of the invisible God, the firstborn over all creation. — Col 1:15", s: "Paul explains Christ's role in creation and redemption. All things were created through Him and for Him.", l: ["Jesus holds all things together — including your life right now", "Reconciliation was always God's goal, not condemnation", "We were once enemies but now presented holy — that's the gospel"] },
+      { r: "Revelation 21:1–5", v: "Behold, I am making all things new. — Rev 21:5", s: "A preview of the new creation. The Bible ends where it began — with God creating, but now with no more tears, death, or pain.", l: ["God's story ends with restoration, not destruction", "Everything broken now will be made new", "Heaven is God dwelling with us — not a distant concept"] }
+    ]
+  },
+  {
+    theme: "Grace: The Gift You Can't Earn",
+    focus: "Understanding grace — not just as a doctrine but as the heartbeat of everything God does.",
+    days: [
+      { r: "Ephesians 2:1–10", v: "For it is by grace you have been saved, through faith — it is the gift of God. — Eph 2:8", s: "Paul contrasts our old life (dead in sin) with our new life (alive in Christ). We are God's masterpiece, created for good works.", l: ["Grace means getting what you don't deserve and couldn't earn", "You are God's workmanship — 'poiema' in Greek means masterpiece", "Good works are the fruit of salvation, never the root of it"] },
+      { r: "Romans 5:1–11", v: "While we were still sinners, Christ died for us. — Rom 5:8", s: "Grace is not given after we cleaned ourselves up. Christ died for us at our worst. This is what makes grace so astonishing.", l: ["Grace meets you exactly where you are, not where you wish you were", "Suffering produces perseverance — grace sustains you through it", "Hope does not disappoint — God's love has been poured into our hearts"] },
+      { r: "Luke 15:11–32", v: "While he was still a long way off, his father saw him and ran to him. — Luke 15:20", s: "The Prodigal Son. A son wastes his inheritance, comes home broken. The father runs to meet him — a picture of God's grace.", l: ["You can never wander so far that grace can't find you", "The father ran — showing how desperately God wants you back", "Sometimes we play the older brother, resentful of grace — check your heart"] },
+      { r: "Titus 2:11–14 & 3:4–7", v: "For the grace of God has appeared that offers salvation to all people. — Titus 2:11", s: "Grace is not just a past event — it teaches us how to live now. It appeared, it teaches, it saves.", l: ["Grace is not a licence to do anything — it's a teacher that shapes us", "God saved us 'not because of righteous things we had done'", "We are heirs of eternal life — this is your inheritance"] },
+      { r: "2 Corinthians 12:1–10", v: "My grace is sufficient for you, for my power is made perfect in weakness. — 2 Cor 12:9", s: "Paul has a 'thorn in the flesh' that God doesn't remove. Instead, God says grace is enough.", l: ["Grace doesn't always remove the problem — sometimes it sustains you in it", "Weakness is an opportunity for God's power to show up", "Boasting in weakness is counter-cultural but deeply Christian"] },
+      { r: "John 8:1–11", v: "Then neither do I condemn you. Go now and leave your life of sin. — John 8:11", s: "A woman caught in adultery is brought to Jesus. He doesn't condemn but also doesn't excuse. Grace and truth together.", l: ["Grace doesn't pretend sin doesn't exist — it means not letting it define the future", "Jesus stooped to our level to save us", "Grace and truth always come together in Jesus"] },
+      { r: "Romans 8:1", v: "There is now no condemnation for those who are in Christ Jesus. — Rom 8:1", s: "One verse, one of the most liberating statements in all of Scripture. Read it slowly. Sit with it. Let it go deep.", l: ["No condemnation — not some, not reduced, not eventually — none", "Present tense: there IS now — not one day when you're better", "The enemy's greatest weapon is condemnation. Grace dismantles it completely"] }
+    ]
+  },
+  {
+    theme: "Faith: Trusting What You Cannot See",
+    focus: "What does genuine faith look like in real life? Meet the people who modelled it.",
+    days: [
+      { r: "Hebrews 11:1–7", v: "Faith is confidence in what we hope for and assurance about what we do not see. — Heb 11:1", s: "The Hall of Faith. Abel, Enoch, Noah — all commended for trusting God against the odds.", l: ["Faith is not wishful thinking — it's grounded trust in a faithful God", "Enoch walked with God — faith is a daily walk, not a one-time event", "Noah built for rain that had never fallen — faith acts on what God says"] },
+      { r: "Genesis 22:1–18", v: "Abraham reasoned that God could even raise the dead. — Heb 11:19", s: "God asks Abraham to sacrifice Isaac. He obeys, God provides a ram. One of the most intense tests of faith in Scripture.", l: ["The hardest tests of faith involve the things we love most", "'God will provide' — Abraham's words before they were fully understood", "God always has a ram in the thicket — a provision you can't see yet"] },
+      { r: "Joshua 2 & 6:1–25", v: "We have heard how the Lord dried up the Red Sea. — Josh 2:10", s: "Rahab hides the Israelite spies because she believes in their God. Her faith saves her whole family.", l: ["Faith doesn't require a perfect past — Rahab's history doesn't disqualify her", "Rahab is in Jesus' genealogy — God uses unlikely people", "A scarlet cord in the window — simple obedience saves a household"] },
+      { r: "Daniel 3", v: "But even if he does not, we will not serve your gods. — Dan 3:18", s: "Shadrach, Meshach and Abednego refuse to bow to the king's statue. They're thrown into the furnace. A fourth man appears.", l: ["'Even if He doesn't' — mature faith trusts God without demanding a specific outcome", "God doesn't always prevent the furnace — sometimes He joins you in it", "Faithfulness under pressure is a testimony"] },
+      { r: "Mark 5:25–34", v: "Daughter, your faith has healed you. — Mark 5:34", s: "A woman with 12 years of bleeding reaches through a crowd just to touch Jesus' garment. She is immediately healed.", l: ["Desperation can be the birthplace of faith", "She touched the hem — you don't need much faith, just enough to reach", "Jesus stops for one person in a crowd — you are never just one of many to Him"] },
+      { r: "Matthew 14:22–33", v: "Lord, if it's you, tell me to come to you on the water. — Matt 14:28", s: "Peter walks on water — the only human besides Jesus to do so. He sinks when he looks at the storm.", l: ["Peter got out of the boat — the other 11 disciples didn't even try", "Doubt doesn't disqualify you — Jesus caught Peter immediately", "When you fix your eyes on the storm instead of Jesus, you sink"] },
+      { r: "James 2:14–26", v: "Faith without deeds is dead. — James 2:17", s: "Real faith produces action. Abraham's faith was shown by his works.", l: ["Genuine faith always produces fruit — not to earn salvation but as evidence of it", "You can't say you believe and live in a way that contradicts it", "Faith and works are partners, not opposites"] }
+    ]
+  },
+  {
+    theme: "Prayer: How to Actually Talk to God",
+    focus: "The mechanics, models, and miracle of prayer — learning to have a real conversation with God.",
+    days: [
+      { r: "Matthew 6:5–15", v: "This, then, is how you should pray... — Matt 6:9", s: "Jesus teaches the Lord's Prayer — a model covering adoration, surrender, requests, and forgiveness.", l: ["Prayer is not performance — Jesus warns against showing off", "The Lord's Prayer covers everything: worship, provision, forgiveness, protection", "Daily bread — prayer is meant to be daily, not just in crisis"] },
+      { r: "Philippians 4:4–7", v: "Do not be anxious about anything, but in every situation present your requests to God. — Phil 4:6", s: "Paul's antidote to anxiety is prayer with thanksgiving. The result is supernatural peace.", l: ["Anxiety is addressed with prayer, not willpower", "Thanksgiving in prayer shifts perspective — you're reminded of what God has done", "The peace that passes understanding — you won't always understand why you have it"] },
+      { r: "1 Kings 18:20–46", v: "Answer me, Lord, so these people will know that you are God. — 1 Kgs 18:37", s: "Elijah vs 450 prophets of Baal. They pray all day. Elijah prays one honest prayer. Fire falls.", l: ["One honest prayer is worth more than hours of performance", "Elijah soaked the altar — making it humanly impossible so the miracle would be undeniably God", "After the great victory, Elijah was exhausted — great prayer warriors have bad days too"] },
+      { r: "Luke 18:1–14", v: "Will not God bring about justice for his chosen ones who cry out to him? — Luke 18:7", s: "Two parables: the persistent widow (pray and don't give up) and the Pharisee & tax collector (pray with humility).", l: ["Persistence in prayer grows your faith", "The tax collector's prayer was 5 words — simplicity is enough", "God hears the humble, not the impressive"] },
+      { r: "Daniel 6", v: "Three times a day he got down on his knees and prayed. — Dan 6:10", s: "Daniel prays even when it's illegal, ends up in a lions' den, and is miraculously protected.", l: ["Daniel had a consistent prayer habit — not just crisis prayers", "When prayer becomes illegal is exactly when you keep praying", "Your prayer life before the crisis determines how you survive it"] },
+      { r: "Romans 8:26–27", v: "The Spirit himself intercedes for us through wordless groans. — Rom 8:26", s: "When we don't know what to pray, the Holy Spirit intercedes. We are never praying alone.", l: ["You don't always need words — groaning is a valid prayer", "The Spirit prays according to God's will on your behalf", "Even your confusion and silence in prayer is heard"] },
+      { r: "John 17", v: "I pray also for those who will believe in me through their message. — John 17:20", s: "Jesus prays for Himself, His disciples, and all future believers — including you.", l: ["You are included in Jesus' most intimate recorded prayer", "Jesus prayed for unity — our division grieves Him", "Jesus prayed that we may have the full measure of His joy"] }
+    ]
+  },
+  {
+    theme: "Identity: Who You Are in God's Eyes",
+    focus: "Before you can live your purpose, you must know who you are. God's view of you changes everything.",
+    days: [
+      { r: "Psalm 139", v: "I praise you because I am fearfully and wonderfully made. — Ps 139:14", s: "God knows everything about you. He formed you in the womb. There is nowhere you can go from His presence.", l: ["You were not a surprise — you were knit together with intention", "God's thoughts toward you outnumber the grains of sand", "You cannot outrun God's presence — even in your darkest valley, He is there"] },
+      { r: "1 Peter 2:9–10", v: "You are a chosen people, a royal priesthood, God's special possession. — 1 Pet 2:9", s: "Four identities in one verse: chosen, royal, holy, God's own.", l: ["Chosen before you chose — your identity is rooted in God's decision", "Royal priesthood — you have direct access to God, no middleman required", "Special possession — God calls you His treasure"] },
+      { r: "Galatians 3:26–29 & 4:4–7", v: "You are no longer a slave, but God's child; and since you are his child, you are also an heir. — Gal 4:7", s: "Paul dismantles human divisions and says every believer is a child of God and co-heir with Christ.", l: ["No second-class citizens in the Kingdom — all one in Christ", "Slave vs child — two completely different relationships with God", "Heir means your future is as secure as Christ's"] },
+      { r: "2 Corinthians 5:17–21", v: "If anyone is in Christ, the new creation has come: The old has gone, the new is here! — 2 Cor 5:17", s: "In Christ you are a new creation and an ambassador — representing God to the world.", l: ["New creation is not improvement — it's replacement. The old you doesn't exist anymore", "You are an ambassador — you carry Kingdom authority and message", "The ministry of reconciliation is yours — helping others find God"] },
+      { r: "Romans 8:14–17", v: "The Spirit you received brought about your adoption. By him we cry, 'Abba, Father.' — Rom 8:15", s: "The Spirit confirms our identity as adopted children. Abba is intimate — closer to 'Daddy'.", l: ["You were adopted — chosen deliberately, not accidentally born into this family", "'Abba' — God wants intimacy, not formality", "Co-heirs with Christ — your inheritance is identical to His"] },
+      { r: "Zephaniah 3:17", v: "He will rejoice over you with singing. — Zeph 3:17", s: "One of the most tender verses in the Bible. God sings over you. Not disappointed, not managing you — singing.", l: ["God is not a disappointed parent — He is a delighted Father", "He quiets you with His love — when anxiety screams, God's love is the quiet", "God sings over you. Take a moment and sit with that image."] },
+      { r: "Jeremiah 29:11", v: "For I know the plans I have for you, plans to prosper you and not to harm you. — Jer 29:11", s: "Written to exiles in Babylon — people at their lowest. God still had a plan. So does He for you.", l: ["This verse was written to suffering people — a promise of purposeful life, not easy life", "God's plans are not reactive — He knew you before the problem started", "Sometimes the plan requires making peace with where you are first"] }
+    ]
+  },
+  {
+    theme: "Love: God's Greatest Commandment",
+    focus: "Exploring the deepest and most demanding call of the Christian life — to love.",
+    days: [
+      { r: "1 Corinthians 13", v: "The greatest of these is love. — 1 Cor 13:13", s: "The most famous chapter on love. Paul says without love, even great gifts mean nothing.", l: ["Love is a decision: patient, kind, not keeping records", "You can be gifted and sacrificial and it counts for nothing without love", "Love never fails — every other spiritual gift has an expiry date"] },
+      { r: "John 3:16–17 & 1 John 4:7–21", v: "We love because he first loved us. — 1 John 4:19", s: "We can only love because we have received love. God's love is the root of all our loving.", l: ["God's love is unconditional — He loved you before you loved Him back", "You cannot manufacture love on your own — let God's love fill you first", "Perfect love casts out fear — they cannot coexist"] },
+      { r: "Luke 10:25–37", v: "Which of these three was a neighbour to the man in need? — Luke 10:36", s: "The Good Samaritan. Jesus reframes the question — not who qualifies for love, but how to love.", l: ["Your neighbour is whoever is in front of you in need", "Religion without love is empty", "Love sometimes costs you something"] },
+      { r: "Romans 12:9–21", v: "Do not be overcome by evil, but overcome evil with good. — Rom 12:21", s: "Practical love: sincere, devoted, patient, hospitable, blessing those who persecute you.", l: ["Love your enemies is a command and a strategy", "Be devoted to one another — love is active and consistent", "Feed your enemy if they're hungry — one of the most radical things in the Bible"] },
+      { r: "Hosea 1–3", v: "I will betroth you to me forever. — Hos 2:19", s: "God commands Hosea to marry an unfaithful wife as a picture of God's love for unfaithful Israel.", l: ["God loves covenant-breakers — He pursued Israel despite unfaithfulness", "Love sometimes means going after someone who doesn't deserve it", "God's love is the model — not romantic movies"] },
+      { r: "Matthew 5:43–48", v: "Love your enemies and pray for those who persecute you. — Matt 5:44", s: "Jesus raises the bar completely. The Kingdom standard is loving enemies.", l: ["Enemy-love is the mark of a Kingdom citizen", "Praying for someone who hurt you shifts something in you, not just them", "God's love is not selective, and ours shouldn't be either"] },
+      { r: "John 15:9–17", v: "Greater love has no one than this: to lay down one's life for one's friends. — John 15:13", s: "Jesus calls His disciples friends and commands them to love sacrificially.", l: ["Jesus calls us friends, not servants — that's the intimacy He wants", "Love one another as I have loved you — the standard is Jesus, not feelings", "You did not choose Him — He chose you"] }
+    ]
+  },
+  {
+    theme: "The Psalms: The Language of the Soul",
+    focus: "Entering the emotional world of the Psalms — learning to express every human feeling before God.",
+    days: [
+      { r: "Psalm 1", v: "Blessed is the one who does not walk in step with the wicked. — Ps 1:1", s: "The gateway psalm. Two paths: the righteous (rooted like a tree) and the wicked (like chaff).", l: ["Blessing begins with what you avoid as much as what you pursue", "Meditating on God's word day and night — constant reflection", "The tree by the river never worries about drought — rootedness in God is the secret"] },
+      { r: "Psalm 22 & 23", v: "The Lord is my shepherd, I lack nothing. — Ps 23:1", s: "Psalm 22 (forsaken) and 23 (The Shepherd) sit side by side — despair and trust together.", l: ["Both psalms are true simultaneously — you can feel forsaken and still be shepherded", "Psalm 22 is quoted by Jesus on the cross — your lowest moments are voiced by the Son of God", "The Shepherd leads you through the valley, not around it"] },
+      { r: "Psalm 51", v: "Create in me a pure heart, O God. — Ps 51:10", s: "David's prayer after his sin. The most honest prayer of repentance in Scripture.", l: ["Genuine repentance goes deeper than behaviour — David asks for a new heart", "God wants truth in the inward parts — no masks, no excuses", "The sacrifice God wants is a broken and contrite heart"] },
+      { r: "Psalm 46 & 91", v: "He is my refuge and my fortress, my God, in whom I trust. — Ps 91:2", s: "Two psalms of protection and refuge. God as fortress and shadow of the Almighty.", l: ["Be still and know — sometimes faith looks like stopping, not striving", "Dwell in the shelter — protection requires staying close", "A thousand may fall at your side — God's protection is specific to you"] },
+      { r: "Psalm 103", v: "Praise the Lord, my soul, and forget not all his benefits. — Ps 103:2", s: "A comprehensive list of what God does: forgives, heals, redeems, crowns, satisfies.", l: ["'Forget not' — we are prone to forgetting what God has done", "He forgives ALL your sins — not most, not some", "As far as the east is from the west — God doesn't bring it back up, so neither should you"] },
+      { r: "Psalm 119:1–48", v: "Your word is a lamp for my feet, a light on my path. — Ps 119:105", s: "The longest chapter in the Bible — every verse about God's word.", l: ["God's word is multi-dimensional: law, statutes, precepts, promises", "The psalmist treasures God's word above gold", "Meditating on Scripture is different from reading it — slower, deeper, more personal"] },
+      { r: "Psalm 150", v: "Let everything that has breath praise the Lord. — Ps 150:6", s: "The final psalm. Six times: praise Him! With everything, everywhere, for everything.", l: ["The Psalms begin with wisdom (Ps 1) and end with worship (Ps 150)", "Everything that has breath — your very breathing is an act of worship", "Praise is not just for good times — the whole Psalter shows praise is for every season"] }
+    ]
+  },
+  {
+    theme: "The Sermon on the Mount",
+    focus: "Jesus' most extended teaching — a complete picture of Kingdom living.",
+    days: [
+      { r: "Matthew 5:1–12", v: "Blessed are the poor in spirit, for theirs is the kingdom of heaven. — Matt 5:3", s: "The Beatitudes. Eight 'blessed are' statements redefining what a good life looks like.", l: ["The Beatitudes paint a portrait of Kingdom character, not a checklist", "Poor in spirit = empty enough for God to fill. It's the starting point", "Blessed = deeply content and spiritually flourishing, not just happy"] },
+      { r: "Matthew 5:13–20", v: "You are the light of the world. — Matt 5:14", s: "Salt and light. Jesus says He came not to abolish the Law but to fulfil it.", l: ["Salt preserves and flavours — your presence should do this to your world", "Light exists for others, not for itself", "'You ARE the light' — an identity statement, not just an instruction"] },
+      { r: "Matthew 5:21–48", v: "But I tell you... — Matt 5:22", s: "Jesus raises the bar six times. Murder, adultery, divorce, oaths, retaliation, enemies.", l: ["The Kingdom is about the heart, not just external behaviour", "Anger is the seed of murder — deal with it before it grows", "Jesus is revealing what the Law always meant"] },
+      { r: "Matthew 6:1–18", v: "When you pray, go into your room and pray to your Father, who is unseen. — Matt 6:6", s: "Giving, praying, fasting — all in secret. God rewards what is done for Him alone.", l: ["Jesus says 'when' not 'if' about giving, praying, and fasting", "The audience for your spiritual life should be God, not people", "Your practices drift toward whatever you value most"] },
+      { r: "Matthew 6:19–34", v: "Seek first his kingdom and his righteousness, and all these things will be given to you. — Matt 6:33", s: "Treasures, eyes, masters, worry. Everything builds toward one conclusion: seek God first.", l: ["You cannot serve God and money — incompatible masters", "The birds and flowers trust the Father — not carelessness but trust", "Seek first — the order is everything"] },
+      { r: "Matthew 7:1–12", v: "Ask and it will be given to you; seek and you will find. — Matt 7:7", s: "Judging, specks and planks, ask/seek/knock, the Golden Rule.", l: ["Judge not = don't condemn others when you have your own issues", "Speck and plank — the self-awareness required here is immense", "If earthly fathers give good gifts, how much more will God"] },
+      { r: "Matthew 7:13–29", v: "Everyone who hears these words and puts them into practice is like a wise man who built on rock. — Matt 7:24", s: "Narrow/wide gates, true/false prophets, house on rock vs sand. A call to obey, not just admire.", l: ["Amazement without obedience is entertainment, not transformation", "Everyone builds on something — the question is what", "Rock or sand is about what holds when the storm comes"] }
+    ]
+  },
+  {
+    theme: "The Holy Spirit: Your Comforter and Guide",
+    focus: "Understanding the person and work of the Holy Spirit — the most overlooked member of the Trinity.",
+    days: [
+      { r: "John 14:15–31", v: "The Holy Spirit will teach you all things and remind you of everything I have said. — John 14:26", s: "Jesus promises the Holy Spirit before His death. Comforter, Advocate, Teacher, Guide.", l: ["The Spirit is a Person who teaches, reminds, and comforts", "Jesus said it was better for Him to go so the Spirit could come", "The Spirit brings peace that the world cannot give or take away"] },
+      { r: "Acts 2:1–41", v: "All of them were filled with the Holy Spirit. — Acts 2:4", s: "Pentecost. The promised Spirit arrives with wind and fire. 3,000 saved in one day. The church is born.", l: ["The Spirit's arrival was public, undeniable, and transformative", "Pentecost reversed Babel — language divided people, the Spirit unites", "Peter's courage was supernatural — hours earlier he had denied Jesus"] },
+      { r: "Galatians 5:16–26", v: "The fruit of the Spirit is love, joy, peace, forbearance, kindness, goodness, faithfulness, gentleness and self-control. — Gal 5:22", s: "The fruit of the Spirit vs the works of the flesh. Walking in the Spirit produces a different kind of life.", l: ["Fruit is grown, not manufactured — stay connected to the vine", "It's one fruit with nine qualities — not nine you can pick from", "Keeping in step with the Spirit — a daily, moment-by-moment walk"] },
+      { r: "Romans 8:1–17", v: "The Spirit of him who raised Jesus from the dead is living in you. — Rom 8:11", s: "The same Spirit that raised Jesus lives in you. Led by the Spirit, not driven by the flesh.", l: ["The Spirit who resurrected Jesus — that power is available to you", "Led by the Spirit is the mark of a son of God — not rules but relationship", "Setting your mind on the Spirit brings life and peace"] },
+      { r: "1 Corinthians 12:1–11", v: "All these are the work of one and the same Spirit. — 1 Cor 12:11", s: "Spiritual gifts listed and explained. The Spirit gives different gifts for the common good.", l: ["No one has all the gifts — you need others, and others need you", "The Spirit decides who gets what — gifts are given, not achieved", "Spiritual gifts are tools for the body, not trophies"] },
+      { r: "Ezekiel 36:24–28 & 37:1–14", v: "I will put my Spirit in you and move you to follow my decrees. — Ezek 36:27", s: "The valley of dry bones — the Spirit breathes life into what was dead.", l: ["God specialises in dry bones — dead situations are His specialty", "New heart, new spirit — God doesn't patch the old you, He replaces", "The Spirit is the breath of God in you"] },
+      { r: "John 16:5–15", v: "When he, the Spirit of truth, comes, he will guide you into all the truth. — John 16:13", s: "Jesus explains the Spirit's role: convict, guide into truth, glorify Jesus.", l: ["The Spirit convicts — not to condemn but to correct, like a good coach", "Spirit of truth — He cannot lead you into deception", "All that belongs to the Father is mine — the Spirit reveals the fullness of God"] }
+    ]
+  },
+  {
+    theme: "Forgiveness: The Freedom You Give Yourself",
+    focus: "One of the hardest and most liberating truths of the gospel — the call to forgive and be forgiven.",
+    days: [
+      { r: "Matthew 18:21–35", v: "How many times shall I forgive? — Matt 18:21", s: "Peter asks if forgiving seven times is enough. Jesus says seventy-seven times. Then the parable of the unmerciful servant.", l: ["Forgiveness is a decision to release the debt, not a feeling first", "The unmerciful servant was forgiven vastly but couldn't forgive a small debt — we do this", "Refusing to forgive keeps you in a prison of your own making"] },
+      { r: "Genesis 45:1–15 & 50:15–21", v: "You intended to harm me, but God intended it for good. — Gen 50:20", s: "Joseph reveals himself to the brothers who sold him into slavery. One of the greatest forgiveness acts in history.", l: ["God can build something beautiful out of your betrayal", "Joseph wept — forgiveness doesn't mean it didn't hurt", "'Am I in the place of God?' — revenge was not his to take"] },
+      { r: "Luke 23:32–43", v: "Father, forgive them, for they do not know what they are doing. — Luke 23:34", s: "Jesus, being crucified, prays for the forgiveness of those killing Him.", l: ["Forgiveness in the middle of active harm — the ultimate model", "The thief on the cross received grace at the last possible moment", "If Jesus could forgive from the cross, what can we not forgive?"] },
+      { r: "Colossians 3:12–14", v: "Forgive as the Lord forgave you. — Col 3:13", s: "Paul puts forgiveness in the list of things we clothe ourselves with.", l: ["Forgiveness is described as clothing — you put it on deliberately", "Bear with each other — it's not always easy, but it is required", "The standard is God's forgiveness, which is complete"] },
+      { r: "Psalm 32 & 103:8–12", v: "Blessed is the one whose transgressions are forgiven. — Ps 32:1", s: "David describes the misery of unconfessed sin and the relief of forgiveness.", l: ["Unconfessed sin has physical effects — David describes wasting away", "When you confess, God forgives AND covers — He doesn't broadcast it", "As far as east from west — God doesn't bring it back up, so neither should you"] },
+      { r: "Isaiah 43:25 & Micah 7:18–19", v: "Who is a God like you, who pardons sin? — Mic 7:18", s: "God forgives and forgets — He hurls iniquities into the depths of the sea.", l: ["I, even I, blot out your transgressions — God takes personal responsibility", "Hurled into the depths of the sea — not on the surface, not retrievable", "Forgiveness is not just what God does, it's His character"] },
+      { r: "Luke 15:11–24", v: "This son of mine was dead and is alive again. — Luke 15:24", s: "Return to the Prodigal Son, focusing on the reception. The father runs, embraces, robes, rings, throws a party.", l: ["The father ran — dignity set aside for reunion", "Best robe, ring, sandals — symbols of full restoration", "The celebration was the father's idea — God celebrates your return more than you do"] }
+    ]
+  },
+  {
+    theme: "Suffering & Hope: When Life Doesn't Make Sense",
+    focus: "What does the Bible say about pain, suffering, and how faith survives the hard seasons?",
+    days: [
+      { r: "Job 1–2", v: "The Lord gave and the Lord has taken away; may the name of the Lord be praised. — Job 1:21", s: "Job loses everything in one day. His initial response is worship. His friends sit in silence for seven days.", l: ["Suffering is not always the result of sin — Job was described as blameless", "Worship before understanding — Job didn't know why yet", "The most powerful thing Job's friends did was sit in silence"] },
+      { r: "Job 38–39", v: "Where were you when I laid the earth's foundation? — Job 38:4", s: "God answers Job — not with explanations but with questions reminding Job of His incomprehensible greatness.", l: ["God doesn't always give reasons — sometimes He gives perspective", "The answer to suffering is not information about God but encounter with God", "Job 42 ends with restoration — God didn't forget Job"] },
+      { r: "Romans 5:1–5 & 8:28", v: "We know that in all things God works for the good of those who love him. — Rom 8:28", s: "Suffering produces character. All things work together — not all are good, but God works in all.", l: ["'All things' includes what you wish wasn't in your story", "God works — He's actively working, not passively watching", "Perseverance produces character; character produces hope"] },
+      { r: "2 Corinthians 1:3–11", v: "He comforts us so that we can comfort those in any trouble. — 2 Cor 1:4", s: "Our suffering produces the capacity to comfort others. Our pain has a ministry purpose.", l: ["Your suffering is not wasted — it becomes the material for your ministry", "God comforts you so you can comfort others", "Even Paul had a death sentence in his heart — apostles face despair too"] },
+      { r: "Lamentations 3:19–33", v: "Because of the Lord's great love we are not consumed, for his compassions never fail. — Lam 3:22", s: "Jeremiah writes in the middle of Jerusalem's destruction. Great is Thy Faithfulness comes from this chapter.", l: ["'Great is Thy Faithfulness' was written in ruins — hope doesn't require ideal circumstances", "The Lord is my portion — when everything else is stripped away, God remains", "New every morning — His mercies are fresh every single day"] },
+      { r: "Revelation 21:1–5 & Romans 8:18–25", v: "Our present sufferings are not worth comparing with the glory that will be revealed. — Rom 8:18", s: "Future hope as the context for present suffering. What's coming is incomprehensibly good.", l: ["Eternal perspective is the engine that powers endurance", "The whole creation is groaning — suffering is universal and will be redeemed", "He will wipe every tear — God takes your pain personally"] },
+      { r: "Psalm 34:18 & Isaiah 61:1–3", v: "The Lord is close to the brokenhearted. — Ps 34:18", s: "God is not far in suffering — He is closest to the brokenhearted. Isaiah 61 is what Jesus read in Luke 4.", l: ["Brokenhearted is a magnet for God's presence, not a barrier to it", "Jesus came specifically for the brokenhearted", "Beauty for ashes is an exchange only God can make"] }
+    ]
+  },
+  {
+    theme: "Wisdom: Learning to Live Well",
+    focus: "Proverbs and Ecclesiastes — God's handbook for navigating everyday life.",
+    days: [
+      { r: "Proverbs 1–3", v: "Trust in the Lord with all your heart and lean not on your own understanding. — Prov 3:5", s: "The foundation of wisdom: fear of the Lord. Proverbs 3 gives the most quoted practical advice in Scripture.", l: ["The fear of the Lord is the beginning — you start here, not conclude here", "Do not lean on your own understanding — wisdom acknowledges human limits", "Acknowledge Him in all your ways — not just big decisions but everyday ones"] },
+      { r: "Proverbs 4, 8 & 9", v: "Get wisdom, get understanding; do not forget my words. — Prov 4:5", s: "Wisdom as a person — she calls from the streets, invites everyone to her banquet.", l: ["Wisdom is available to everyone — she calls loudly from the streets", "Wisdom was with God at creation — pursuing it aligns you with how the universe is designed", "Above all else guard your heart — your inner life determines your whole direction"] },
+      { r: "Proverbs 10–15 (key verses)", v: "A gentle answer turns away wrath, but a harsh word stirs up anger. — Prov 15:1", s: "Wisdom about words: truthful lips, gentle answers, the tongue that brings healing.", l: ["Your words have power — Proverbs treats this with total seriousness", "He who holds his tongue is wise", "Truthful lips endure forever — integrity outlasts every advantage of lying"] },
+      { r: "Ecclesiastes 1–3 & 12", v: "Fear God and keep his commandments, for this is the duty of all mankind. — Eccl 12:13", s: "The Teacher explores everything life offers and finds meaning only in God.", l: ["'Vanity of vanities' — everything apart from God is temporary", "A time for everything — God has ordained seasons in your life, even hard ones", "The whole book leads to one conclusion: fear God"] },
+      { r: "James 1:2–8 & 3:13–18", v: "If any of you lacks wisdom, you should ask God, who gives generously. — James 1:5", s: "Wisdom is available through prayer. James 3 contrasts earthly wisdom with heavenly wisdom.", l: ["Ask for wisdom — God gives generously and without finding fault", "Heavenly wisdom is peaceful, not divisive", "Earthly wisdom is marked by bitter envy and selfish ambition"] },
+      { r: "1 Kings 3:1–15 & 4:29–34", v: "Give your servant a discerning heart. — 1 Kgs 3:9", s: "Solomon asks for wisdom instead of wealth or long life. God is so pleased He gives him all three.", l: ["Ask for the right things — Solomon's request delighted God", "Wisdom was given as a gift — Solomon didn't earn it through study", "God can give you in one prayer what years of effort might not produce"] },
+      { r: "Matthew 7:24–27 & Proverbs 9:1–6", v: "Wisdom has built her house. — Prov 9:1", s: "Wisdom builds a house. Jesus closes the Sermon on the Mount with a house on rock vs sand.", l: ["Wisdom builds — it is creative and generative, not just protective", "Both wise and foolish men heard the same words — the difference was application", "You are building something right now — what are you building on?"] }
+    ]
+  },
+  {
+    theme: "The Life of Moses: Called, Broken, and Used",
+    focus: "One of the most dramatic lives in the Bible — what it teaches us about calling and surrender.",
+    days: [
+      { r: "Exodus 1–2", v: "When she could hide him no longer, she got a papyrus basket for him. — Ex 2:3", s: "Moses' birth during genocide, saved by faith. He grows up in a palace but kills an Egyptian defending a slave.", l: ["God positions people in unusual places long before their calling becomes clear", "Moses' palace education was part of God's plan, not a detour", "Anger at injustice can be the raw material of calling — when submitted to God"] },
+      { r: "Exodus 3–4", v: "Who am I that I should go to Pharaoh? — Ex 3:11", s: "The burning bush. God calls Moses. Moses objects five times. God answers every objection.", l: ["God's answer to 'Who am I?' is not 'you are capable' but 'I will be with you'", "Moses had five excuses. God had five answers.", "The burning bush burned but wasn't consumed — God's zeal never exhausts itself"] },
+      { r: "Exodus 14", v: "The Lord will fight for you; you need only to be still. — Ex 14:14", s: "The Red Sea crossing. Israel trapped, army behind them. Stand still and see the salvation of the Lord.", l: ["Your biggest obstacle might be the site of your greatest miracle", "'Stand still' is one of the hardest commands when you're afraid", "God positioned Himself between Israel and their enemy — He does the same for you"] },
+      { r: "Numbers 20:1–12 & Deuteronomy 34", v: "Moses was a hundred and twenty years old when he died, yet his eyes were not weak. — Deut 34:7", s: "Moses strikes the rock in anger and is barred from the Promised Land. He dies on Nebo seeing the land from afar.", l: ["One moment of uncontrolled anger had major consequences", "Moses' failure doesn't define his legacy — Hebrews 11 honours him fully", "God showed Moses the whole land — God always shows us what He promised"] },
+      { r: "Hebrews 11:23–29", v: "He regarded disgrace for the sake of Christ as of greater value than the treasures of Egypt. — Heb 11:26", s: "Moses in the Hall of Faith. He chose suffering with God's people over Egypt's pleasures.", l: ["Moses chose — faith always involves a costly choice", "He was looking ahead to his reward — faith requires a long view", "He left Egypt not fearing the king — courage is deciding to obey anyway"] },
+      { r: "Deuteronomy 6:1–9", v: "Love the Lord your God with all your heart and with all your soul and with all your strength. — Deut 6:5", s: "The Shema — Israel's foundational confession. Moses commands parents to teach it constantly.", l: ["The greatest commandment is about love, not primarily behaviour", "Faith is caught at home as much as taught at church", "'When you sit, walk, lie down, get up' — faith permeates all of life"] },
+      { r: "Deuteronomy 34 & Matthew 17:1–8", v: "The Lord spoke to Moses face to face, as one speaks to a friend. — Ex 33:11", s: "Moses dies, God buries him. Then Moses appears at the Transfiguration with Jesus and Elijah.", l: ["God buried Moses — the most honoured burial in history, by God's own hands", "Moses and Elijah represent the Law and Prophets — both point to Jesus", "The voice says 'listen to him' — Jesus is who Moses pointed to all along"] }
+    ]
+  },
+  {
+    theme: "The Cross and Resurrection",
+    focus: "The central events of all of history — understanding what really happened and what it means for you.",
+    days: [
+      { r: "Isaiah 53", v: "He was pierced for our transgressions, he was crushed for our iniquities. — Isa 53:5", s: "Written 700 years before Christ, this chapter describes the suffering servant with astonishing accuracy.", l: ["He was despised and rejected — not the triumphant Messiah most expected", "By his wounds we are healed — the punishment that brought us peace was on Him", "Like a lamb to the slaughter — willing, not compelled. Choosing the cross was love"] },
+      { r: "Mark 14:32–42", v: "Not what I will, but what you will. — Mark 14:36", s: "Gethsemane. Jesus in anguish prays that the cup might pass. Then surrenders completely.", l: ["Jesus was genuinely distressed — the cross was not easy even for the Son of God", "'Yet not what I will' — the greatest act of surrender in human history", "God accomplished the most important moment in history without human cooperation"] },
+      { r: "John 19:16–42", v: "It is finished. — John 19:30", s: "The crucifixion. Tetelestai — it is completed, paid in full. A debt cancelled.", l: ["Tetelestai was written on paid debts — Jesus declared your debt 'paid in full'", "It is finished means nothing more needs to be added", "Jesus said 'I am thirsty' — God made flesh experienced real human suffering"] },
+      { r: "Luke 23:32–49", v: "Father, into your hands I commit my spirit. — Luke 23:46", s: "Luke's account focuses on forgiveness, the thief, and Jesus' final words of trust.", l: ["Even on the cross, Jesus was ministering — forgiving, saving, trusting", "Today you will be with me in paradise — grace to the last breath", "The centurion's confession shows the cross creates unexpected believers"] },
+      { r: "1 Corinthians 15:1–28", v: "If Christ has not been raised, your faith is futile. — 1 Cor 15:17", s: "Paul's systematic argument for the resurrection. Without it, everything collapses. With it, everything is possible.", l: ["Paul lists over 500 eyewitnesses — historical testimony, not mythology", "Paul stakes everything on the resurrection — so can you", "Death is swallowed up in victory — your death is not the end"] },
+      { r: "John 20:1–31", v: "Blessed are those who have not seen and yet have believed. — John 20:29", s: "Resurrection morning. Mary, Peter, John. Jesus appears. Then Thomas.", l: ["Mary mistook Jesus for the gardener — resurrection is transformation, not resuscitation", "Thomas demanded evidence and Jesus gave it — faith invites honest doubt", "Jesus breathes the Spirit on them — the disciples' new life begins at resurrection"] },
+      { r: "Romans 6:1–11", v: "Just as Christ was raised, we too may live a new life. — Rom 6:4", s: "Paul applies the cross and resurrection to everyday life. You died with Christ, you rise with Christ.", l: ["United with Christ in death and resurrection — the cross is personal, not just historical", "Count yourselves dead to sin — a mental act before it becomes behavioural", "Alive to God in Christ Jesus — your vitality comes from this identity"] }
+    ]
+  }
+];
+
+// Weeks 17-52
+const EXTRA = [
+  { theme:"Stewardship: Managing What God Has Given", focus:"Time, money, gifts, and body — faithful management of God's gifts.", days:["Matthew 25:14–30","Malachi 3:10–12","1 Corinthians 6:19–20","Ephesians 5:15–17","Romans 12:1–2","Luke 16:1–13","2 Corinthians 9:6–15"] },
+  { theme:"The Prophets: Voices That Still Speak", focus:"The major and minor prophets — their message and what it means for us today.", days:["Isaiah 1 & 6","Isaiah 40 & 53","Jeremiah 1 & 29","Ezekiel 1 & 37","Hosea 11 & 14","Joel 2","Amos 5 & Micah 6"] },
+  { theme:"Discipleship: Following Jesus Daily", focus:"What it truly means to be a disciple — not just a fan.", days:["Luke 9:23–27","John 15:1–17","Mark 8:34–38","Luke 14:25–33","John 8:31–36","Matthew 28:16–20","Acts 11:19–26"] },
+  { theme:"The Church: God's Plan for Community", focus:"Why the church matters, what it is, and your role in it.", days:["Acts 2:42–47","1 Corinthians 12","Ephesians 4:1–16","Hebrews 10:24–25","Romans 12","1 Peter 2:4–12","Revelation 2–3"] },
+  { theme:"Justice & Compassion: The Heart of God", focus:"What Scripture says about caring for the poor, the orphan, and the stranger.", days:["Isaiah 58","Amos 5:21–24","Micah 6:8","Matthew 25:31–46","Luke 4:18–19","James 2:1–17","Proverbs 31:8–9"] },
+  { theme:"Worship: More Than a Song", focus:"What true worship is and how it transforms every area of life.", days:["Psalm 95 & 96","John 4:19–26","Romans 12:1–2","Isaiah 6:1–8","Hebrews 13:15–16","Revelation 4 & 5","2 Samuel 6:12–23"] },
+  { theme:"The Life of David: A Man After God's Heart", focus:"Shepherd, warrior, king, sinner, worshipper — David's life mirrors our own.", days:["1 Samuel 16 & 17","1 Samuel 24","2 Samuel 11–12","Psalm 51","2 Samuel 22","Psalm 27","Acts 13:22"] },
+  { theme:"Covenant: How God Makes Promises", focus:"Tracing the covenants from Noah to the New Covenant in Christ.", days:["Genesis 9 (Noah)","Genesis 15 & 17 (Abraham)","Exodus 19–20 (Moses)","2 Samuel 7 (David)","Jeremiah 31:31–34","Hebrews 8","Luke 22:14–20"] },
+  { theme:"Fear vs. Trust: Choosing Faith", focus:"The Bible's most repeated command is 'Do not be afraid.' Why and how.", days:["Isaiah 41:10","Psalm 27","Matthew 6:25–34","Joshua 1:1–9","2 Timothy 1:7","1 John 4:18","Philippians 4:6–7"] },
+  { theme:"The Gospels: Jesus in Four Dimensions", focus:"Matthew, Mark, Luke, and John each present Jesus uniquely.", days:["Matthew 1–2 (King)","Mark 1 (Servant)","Luke 1–2 (Son of Man)","John 1 (Son of God)","Mark 10:45","Luke 19:10","John 10:10"] },
+  { theme:"End Times & Eternity: Where It All Leads", focus:"What the Bible teaches about death, resurrection, judgment, and the age to come.", days:["1 Thessalonians 4:13–18","1 Corinthians 15:50–58","Revelation 20","Revelation 21–22","John 14:1–6","Daniel 12","2 Peter 3:8–13"] },
+  { theme:"Paul's Letters: Grace in Real Life", focus:"Touring Paul's letters and applying his theology to everyday problems.", days:["Romans 1–3","Romans 5–8","Galatians 2–3","Philippians 1–4","1 Timothy 6","Titus 2","Philemon"] },
+  { theme:"Healing & Miracles: God's Power Today", focus:"What the Bible teaches about supernatural healing and how to pray for it.", days:["Matthew 8:1–17","Mark 2:1–12","Luke 13:10–17","John 11:1–44","Acts 3:1–10","James 5:13–16","Isaiah 53:4–5"] },
+  { theme:"Money & Contentment: Enough", focus:"What Jesus really said about wealth — and the freedom of contentment.", days:["Proverbs 30:7–9","Matthew 19:16–30","Luke 12:13–21","1 Timothy 6:6–10","Philippians 4:11–13","Hebrews 13:5","Ecclesiastes 5:10–20"] },
+  { theme:"Anxiety & Peace: The Battle for Your Mind", focus:"Biblical tools for anxiety, worry, and the renewing of the mind.", days:["Matthew 6:25–34","Philippians 4:4–9","Isaiah 26:3","Psalm 46","2 Timothy 1:7","1 Peter 5:6–7","Romans 8:5–6"] },
+  { theme:"Spiritual Warfare: The Unseen Battle", focus:"Ephesians 6 and the armour of God — fighting from victory, not for it.", days:["Ephesians 6:10–18","2 Corinthians 10:3–5","1 Peter 5:8–9","James 4:7","Revelation 12:10–11","Luke 10:17–20","Romans 8:37"] },
+  { theme:"Women of the Bible: Courage and Faith", focus:"Ruth, Esther, Deborah, Mary Magdalene — women who changed history.", days:["Judges 4 (Deborah)","Ruth 1–4","Esther 4–5","Luke 1:26–56 (Mary)","John 20:11–18 (Mary Magdalene)","Acts 16:11–15 (Lydia)","Proverbs 31:10–31"] },
+  { theme:"Rest & Sabbath: God's Gift of Stopping", focus:"Why rest is not laziness but obedience — and what true Sabbath looks like.", days:["Genesis 2:1–3","Exodus 20:8–11","Mark 2:23–28","Matthew 11:28–30","Psalm 23","Hebrews 4:1–11","Isaiah 58:13–14"] },
+  { theme:"Integrity: Living What You Believe", focus:"What the Bible teaches about honesty, character, and keeping your word.", days:["Proverbs 11:1–3","Psalm 15","Matthew 5:37","Daniel 1","Acts 5:1–11","Colossians 3:9–10","2 Corinthians 8:21"] },
+  { theme:"Humility: The Ladder Up Is Down", focus:"The most counter-cultural virtue in Scripture — choosing the lower seat.", days:["Philippians 2:1–11","Matthew 18:1–5","Luke 14:7–11","James 4:6–10","1 Peter 5:5–6","Isaiah 66:2","Matthew 11:29"] },
+  { theme:"Courage: Standing Firm", focus:"Elijah, Esther, Peter, Paul — what gives people the strength to stand?", days:["Joshua 1:9","Esther 4:14","1 Kings 19","Acts 4:13–31","2 Timothy 1:7","Hebrews 11:32–38","Daniel 3:16–18"] },
+  { theme:"The Beatitudes Revisited", focus:"A slow, deep look at each beatitude and its radical implications.", days:["Matthew 5:3 — Poor in Spirit","Matthew 5:4 — Those who mourn","Matthew 5:5 — The meek","Matthew 5:6 — Hunger for righteousness","Matthew 5:7 — Merciful","Matthew 5:8 — Pure in heart","Matthew 5:9–10 — Peacemakers"] },
+  { theme:"Numbers & Deuteronomy: The Wilderness Years", focus:"What the desert teaches about faith, obedience, and God's provision.", days:["Numbers 11 — Manna","Numbers 13–14 — The spies","Numbers 20 — Water from the rock","Deuteronomy 8","Deuteronomy 30:11–20","Deuteronomy 31–32","Hebrews 3:7–4:2"] },
+  { theme:"The Psalms of Ascent (120–134)", focus:"Songs for the journey — pilgrimage psalms and what they teach.", days:["Psalm 120 & 121","Psalm 122 & 123","Psalm 124 & 125","Psalm 126 & 127","Psalm 128 & 129","Psalm 130 & 131","Psalm 133 & 134"] },
+  { theme:"Ruth & Esther: Ordinary People, Extraordinary God", focus:"Two short books, massive themes: loyalty, providence, and courage.", days:["Ruth 1 — Loyalty","Ruth 2 — Providence","Ruth 3 — Trust","Ruth 4 — Redemption","Esther 1–3 — Setup","Esther 4–5 — Courage","Esther 7–10 — Deliverance"] },
+  { theme:"Nehemiah: Leadership Under Pressure", focus:"Vision, prayer, opposition, and perseverance.", days:["Nehemiah 1 — Prayer","Nehemiah 2 — Vision","Nehemiah 4 — Opposition","Nehemiah 6 — Intimidation","Nehemiah 8 — Revival","Nehemiah 9 — Repentance","Nehemiah 13 — Reform"] },
+  { theme:"The Names of God: Who He Really Is", focus:"Exploring God through His names: Jehovah Jireh, El Shaddai, Emmanuel.", days:["Genesis 22 — Jehovah Jireh","Exodus 15 — Jehovah Rapha","Exodus 17 — Jehovah Nissi","Psalm 23 — Jehovah Raah","Isaiah 7:14 — Immanuel","Genesis 17:1 — El Shaddai","Judges 6:24 — Jehovah Shalom"] },
+  { theme:"Acts of the Apostles: The Spirit on the Move", focus:"The early church as a model — power, community, courage, and mission.", days:["Acts 1 — The Promise","Acts 2 — Pentecost","Acts 4 — Opposition & boldness","Acts 8 — Scattering","Acts 10 — Gentiles included","Acts 16 — Missions","Acts 28 — Rome"] },
+  { theme:"John's Gospel: The Book of Signs", focus:"The seven signs pointing to who Jesus truly is.", days:["John 2 — Water to wine","John 4:43–54 — Official's son","John 5:1–15 — Bethesda","John 6:1–15 — Feeding 5000","John 6:16–21 — Walking on water","John 9 — Man born blind","John 11 — Lazarus"] },
+  { theme:"Revelation: Hope for the Persecuted", focus:"Reading Revelation as a letter of hope, not a puzzle to solve.", days:["Revelation 1","Revelation 2–3 — Letters","Revelation 4–5 — The throne","Revelation 7 — The sealed","Revelation 12 — The dragon","Revelation 19–20","Revelation 21–22"] },
+  { theme:"Solomon to the Exile: When Israel Fell", focus:"Understanding the divided kingdom and what caused God's people to fall.", days:["1 Kings 11 — Solomon's fall","1 Kings 12 — The split","1 Kings 18 — Elijah vs Baal","2 Kings 17 — Israel exiled","2 Kings 25 — Judah exiled","Lamentations 1","Ezekiel 36 — Hope"] },
+  { theme:"The Return from Exile: Ezra & Nehemiah", focus:"Rebuilding walls and restoring community — what revival looks like.", days:["Ezra 1 — The Decree","Ezra 3 — Foundation laid","Ezra 7 — Ezra arrives","Nehemiah 1–2","Nehemiah 6 — Wall complete","Nehemiah 8 — Word read aloud","Ezra 10 — Reform"] },
+  { theme:"Marriage & Relationships: God's Design", focus:"Biblical wisdom for the relationships that shape us most.", days:["Genesis 2:18–25","Proverbs 31","1 Corinthians 7:1–16","Ephesians 5:22–33","Colossians 3:18–19","Song of Solomon 1–2","Ruth overview"] },
+  { theme:"Old Testament Prophecy Fulfilled", focus:"Tracing prophecies fulfilled in Christ — the Bible's greatest argument.", days:["Isaiah 7:14 & Luke 1","Micah 5:2 & Luke 2","Isaiah 40:3 & Mark 1","Zechariah 9:9 & Luke 19","Psalm 22 & Matthew 27","Isaiah 53 & 1 Peter 2","Psalm 16:10 & Acts 2"] },
+  { theme:"Baptism, Communion & Sacred Moments", focus:"What these sacraments mean and why they matter.", days:["Matthew 28:19","Romans 6:1–11","1 Corinthians 11:17–34","Luke 22:14–20","Acts 2:38–42","Galatians 3:27","John 6:53–58"] },
+  { theme:"Year Review: What Has God Done?", focus:"A week of reflection, thanksgiving, and looking ahead to another year in the Word.", days:["Psalm 105 — Remember His works","Deuteronomy 8 — Do not forget","Psalm 103 — Bless the Lord","Joshua 4:1–9 — Memorial stones","1 Samuel 7:12 — Ebenezer","Psalm 116 — I love the Lord","Revelation 21:5 — All things new"] }
+];
+
+const ALL_WEEKS = [...WEEKS, ...EXTRA];
+
+function getDate(wi, di) {
+  const d = new Date(START);
+  d.setDate(d.getDate() + wi * 7 + di);
+  return d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+}
+
+function isToday(wi, di) {
+  const d = new Date(START);
+  d.setDate(d.getDate() + wi * 7 + di);
+  const t = new Date(); t.setHours(0,0,0,0); d.setHours(0,0,0,0);
+  return d.getTime() === t.getTime();
+}
+
+function findCurrentWeek() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const start = new Date(START); start.setHours(0,0,0,0);
+  const diff = Math.floor((today - start) / 86400000);
+  if (diff < 0) return 0;
+  return Math.min(51, Math.floor(diff / 7));
+}
+
+function countDoneDays() {
+  let c = 0;
+  for (const k in done) if (done[k]) c++;
+  return c;
+}
+
+function countDoneWeeks() {
+  let c = 0;
+  for (let w = 0; w < 52; w++) {
+    let all = true;
+    for (let d = 0; d < 7; d++) if (!done[w+'_'+d]) { all = false; break; }
+    if (all) c++;
+  }
+  return c;
+}
+
+function calcStreak() {
+  let s = 0;
+  const today = new Date(); today.setHours(0,0,0,0);
+  for (let i = 0; i < 364; i++) {
+    const d = new Date(START); d.setDate(d.getDate() + i); d.setHours(0,0,0,0);
+    if (d > today) break;
+    if (done[Math.floor(i/7)+'_'+(i%7)]) s++; else s = 0;
+  }
+  return s;
+}
+
+function updateStats() {
+  const total = countDoneDays();
+  const pct = Math.round(total / 364 * 100);
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progText').textContent = total + ' of 364 days completed';
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('sDays').textContent = total;
+  document.getElementById('sWeeks').textContent = countDoneWeeks();
+  document.getElementById('sStreak').textContent = calcStreak();
+}
+
+function toggleDone(wi, di) {
+  const k = wi + '_' + di;
+  done[k] = !done[k];
+  persist();
+  renderWeek();
+  updateStats();
+}
+
+function saveNote(wi, di) {
+  const ta = document.getElementById('ref_' + wi + '_' + di);
+  if (ta) { notes[wi + '_' + di] = ta.value; persist(); }
+}
+
+function toggleDay(wi, di) {
+  const content = document.getElementById('cnt_' + wi + '_' + di);
+  const btn = document.getElementById('vbtn_' + wi + '_' + di);
+  const isOpen = content.classList.contains('open');
+  document.querySelectorAll('.day-content.open').forEach(c => c.classList.remove('open'));
+  document.querySelectorAll('.view-btn').forEach(b => b.textContent = 'VIEW ›');
+  if (!isOpen) {
+    content.classList.add('open');
+    if (btn) btn.textContent = 'CLOSE ✕';
+  }
+}
+
+function goToWeek(idx) {
+  currentWeek = Math.max(0, Math.min(51, idx));
+  document.getElementById('weekSel').value = currentWeek;
+  document.getElementById('prevBtn').disabled = currentWeek === 0;
+  document.getElementById('nextBtn').disabled = currentWeek === 51;
+  renderWeek();
+}
+
+function changeWeek(dir) { goToWeek(currentWeek + dir); }
+
+function renderWeek() {
+  const w = ALL_WEEKS[currentWeek];
+  const wn = currentWeek + 1;
+  const isDetailed = !!w.days[0].r;
+
+  let daysHTML = '';
+  w.days.forEach((day, di) => {
+    const k = currentWeek + '_' + di;
+    const isDone = !!done[k];
+    const today = isToday(currentWeek, di);
+    const dateStr = getDate(currentWeek, di);
+    const reading = isDetailed ? day.r : day;
+    const note = notes[k] || '';
+
+    let content = '';
+    if (isDetailed) {
+      const lessonsHTML = (day.l || []).map(l => '<li>' + l + '</li>').join('');
+      content = `
+        <div class="day-content" id="cnt_${currentWeek}_${di}">
+          <div class="clabel">Key Verse</div>
+          <div class="key-verse">"${day.v}"</div>
+          <div class="clabel">What Happens</div>
+          <div class="summary">${day.s}</div>
+          <div class="clabel">Key Lessons</div>
+          <ul class="lessons">${lessonsHTML}</ul>
+          <div class="ref-label">My Reflection</div>
+          <textarea class="reflection" id="ref_${currentWeek}_${di}" placeholder="What is God saying to me through this reading? What do I need to do or believe differently?" oninput="saveNote(${currentWeek},${di})">${note}</textarea>
+
+```
+      <button class="done-btn ${isDone ? 'undo' : ''}" onclick="toggleDone(${currentWeek},${di})">
+        ${isDone ? '✓ Completed — Mark Incomplete' : 'Mark as Complete ✓'}
+      </button>
+    </div>`;
+} else {
+  content = `
+    <div class="day-content" id="cnt_${currentWeek}_${di}">
+      <div class="ref-label">My Reflection</div>
+      <textarea class="reflection" id="ref_${currentWeek}_${di}" placeholder="What stood out to me from ${reading} today?" oninput="saveNote(${currentWeek},${di})">${note}</textarea>
+      <button class="done-btn ${isDone ? 'undo' : ''}" onclick="toggleDone(${currentWeek},${di})">
+        ${isDone ? '✓ Completed — Mark Incomplete' : 'Mark as Complete ✓'}
+      </button>
+    </div>`;
+}
+
+daysHTML += `
+  <div class="day-item ${isDone ? 'done' : ''}" id="day_${currentWeek}_${di}">
+    <div class="day-header" onclick="toggleDay(${currentWeek},${di})">
+      <div class="day-check" onclick="event.stopPropagation(); toggleDone(${currentWeek},${di})">${isDone ? '✓' : ''}</div>
+      <div class="day-info">
+        <div class="day-name">${DAY_NAMES[di]}${today ? '<span class="today-tag">TODAY</span>' : ''}</div>
+        <div class="day-reading">${reading}</div>
+        <div class="day-date">${dateStr}</div>
+      </div>
+      ${isDetailed ? `<button class="view-btn" id="vbtn_${currentWeek}_${di}" onclick="event.stopPropagation(); toggleDay(${currentWeek},${di})">VIEW ›</button>` : ''}
+    </div>
+    ${content}
+  </div>`;
+```
+
+});
+
+document.getElementById(‘weekCard’).innerHTML = ` <div class="week-header"> <div> <div class="week-num">Week ${wn} of 52</div> <div class="week-theme">${w.theme}</div> <div class="week-dates">${getDate(currentWeek,0)} — ${getDate(currentWeek,6)}</div> </div> <div class="week-badge"><div class="bnum">${wn}</div><div class="blabel">Week</div></div> </div> <div class="week-focus">${w.focus}</div> <div class="days-list">${daysHTML}</div>`;
+
+// Auto-open today
+for (let d = 0; d < 7; d++) {
+if (isToday(currentWeek, d)) {
+setTimeout(() => {
+const c = document.getElementById(‘cnt_’ + currentWeek + ‘*’ + d);
+const b = document.getElementById(’vbtn*’ + currentWeek + ‘_’ + d);
+if (c) c.classList.add(‘open’);
+if (b) b.textContent = ‘CLOSE ✕’;
+}, 50);
+break;
+}
+}
+}
+
+window.onload = function() {
+const sel = document.getElementById(‘weekSel’);
+ALL_WEEKS.forEach((w, i) => {
+const o = document.createElement(‘option’);
+o.value = i;
+o.textContent = ’Week ’ + (i+1) + ’: ’ + w.theme;
+sel.appendChild(o);
+});
+currentWeek = findCurrentWeek();
+goToWeek(currentWeek);
+updateStats();
+};
+</script>
+
+</body>
+</html>
